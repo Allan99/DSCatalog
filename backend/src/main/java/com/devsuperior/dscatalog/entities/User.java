@@ -1,5 +1,6 @@
 package com.devsuperior.dscatalog.entities;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;

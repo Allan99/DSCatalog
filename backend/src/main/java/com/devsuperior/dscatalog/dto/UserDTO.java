@@ -6,17 +6,25 @@ import java.util.List;
 import java.util.Objects;
 
 import com.devsuperior.dscatalog.entities.User;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import org.springframework.security.core.GrantedAuthority;
 
 public class UserDTO {
 
+	@JsonProperty(index = 1)
 	private Long id;
+	@JsonProperty(index = 2)
 	private String name;
+	@JsonProperty(index = 3)
 	private String email;
+	@JsonProperty(index = 4)
 	private String phone;
+	@JsonProperty(index = 5)
 	private LocalDate birthDate;
+	@JsonProperty(index = 6)
 	private String password;
 
+	@JsonProperty(index = 7)
 	private List<String> roles = new ArrayList<String>();
 
 	public UserDTO(Long id, String name, String email, String phone, LocalDate birthDate, String password) {
