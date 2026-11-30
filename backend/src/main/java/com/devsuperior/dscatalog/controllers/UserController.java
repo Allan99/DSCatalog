@@ -4,6 +4,7 @@ import java.net.URI;
 
 import com.devsuperior.dscatalog.dto.UserDTO;
 import com.devsuperior.dscatalog.services.UserService;
+import org.apache.coyote.Response;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -34,5 +35,16 @@ public class UserController {
 	public ResponseEntity<UserDTO> findMe(){
 		UserDTO dto = service.getMe();
 		return ResponseEntity.ok().body(dto);
+	}
+
+	@PreAuthorize("hasAnyRole('ROLE_ADMIN')")
+	@PostMapping
+	public ResponseEntity<UserDTO> insert(@RequestBody @Valid UserDTO dto){
+		UserDTO userDTO = service.insert(dto);
+		URI uri = ServletUriComponentsBuilder.fromCurrentRequest()
+				.path("/{id}")
+				.buildAndExpand(userDTO.getId())
+				.toUri();
+		return ResponseEntity.created(uri).body(userDTO);
 	}
 }

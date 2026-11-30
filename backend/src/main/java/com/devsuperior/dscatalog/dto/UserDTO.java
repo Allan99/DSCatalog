@@ -6,9 +6,14 @@ import java.util.List;
 import java.util.Objects;
 
 import com.devsuperior.dscatalog.entities.User;
+import com.devsuperior.dscatalog.services.validation.UserInsertValid;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.NoArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.security.core.GrantedAuthority;
 
+@UserInsertValid
+@NoArgsConstructor
 public class UserDTO {
 
 	@JsonProperty(index = 1)
@@ -25,7 +30,9 @@ public class UserDTO {
 	private String password;
 
 	@JsonProperty(index = 7)
-	private List<String> roles = new ArrayList<String>();
+	private List<RoleDTO> roles = new ArrayList<RoleDTO>();
+
+	private ModelMapper modelMapper = new ModelMapper();
 
 	public UserDTO(Long id, String name, String email, String phone, LocalDate birthDate, String password) {
 		super();
@@ -45,7 +52,7 @@ public class UserDTO {
 		birthDate = entity.getBirthDate();
 		password = entity.getPassword();
 		for(GrantedAuthority role: entity.getRoles()) {
-			roles.add(role.getAuthority());
+			roles.add(modelMapper.map(role, RoleDTO.class));
 		}
 	}
 
@@ -114,7 +121,7 @@ public class UserDTO {
 		return Objects.equals(id, other.id);
 	}
 
-	public List<String> getRoles() {
+	public List<RoleDTO> getRoles() {
 		return roles;
 	}
 }
