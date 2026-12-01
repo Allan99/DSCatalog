@@ -6,7 +6,7 @@ import lombok.*;
 @AllArgsConstructor
 @Getter
 @Setter
-@EqualsAndHashCode(of = {"authority"})
+@EqualsAndHashCode(of = {"id"})
 public class RoleDTO {
 
     private Long id;

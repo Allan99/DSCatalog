@@ -4,10 +4,12 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collectors;
 
 import com.devsuperior.dscatalog.entities.User;
 import com.devsuperior.dscatalog.services.validation.UserInsertValid;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.security.core.GrantedAuthority;
@@ -34,7 +36,9 @@ public class UserDTO {
 
 	private ModelMapper modelMapper = new ModelMapper();
 
-	public UserDTO(Long id, String name, String email, String phone, LocalDate birthDate, String password) {
+	public UserDTO(Long id, String name,
+				   String email, String phone, LocalDate birthDate,
+				   String password) {
 		super();
 		this.id = id;
 		this.name = name;
@@ -51,9 +55,11 @@ public class UserDTO {
 		phone = entity.getPhone();
 		birthDate = entity.getBirthDate();
 		password = entity.getPassword();
-		for(GrantedAuthority role: entity.getRoles()) {
-			roles.add(modelMapper.map(role, RoleDTO.class));
-		}
+		roles = entity
+				.getRoles()
+				.stream()
+				.map(r -> modelMapper.map(r, RoleDTO.class))
+				.collect(Collectors.toList());
 	}
 
 	public Long getId() {

@@ -12,7 +12,7 @@ import org.springframework.security.core.GrantedAuthority;
 @Getter
 @Setter
 @NoArgsConstructor
-@EqualsAndHashCode(of = {"authority"})
+@EqualsAndHashCode(of = {"id"})
 public class Role implements GrantedAuthority {
 
     @Id

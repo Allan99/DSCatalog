@@ -31,15 +31,13 @@ public class UserService implements UserDetailsService {
 
     private ModelMapper modelMapper = new ModelMapper();
 
-    @Transactional(readOnly = true)
+    @Transactional
     public UserDTO insert(UserDTO dto){
-        User user = new User();
-        modelMapper.map(dto, user);
-        for(RoleDTO roleDTO: dto.getRoles()){
-            Role role = roleRepository.getReferenceById(roleDTO.getId());
-            user.getRoles().add(role);
-        }
+        User user = modelMapper.map(dto, User.class);
         user.setId(null);
+        for(RoleDTO roleDTO: dto.getRoles()){
+            user.getRoles().add(modelMapper.map(roleDTO, Role.class));
+        }
         user = repository.save(user);
         return new UserDTO(user);
     }
