@@ -1,14 +1,20 @@
 package com.devsuperior.dscatalog.services;
 
+import com.devsuperior.dscatalog.dto.ProductDTO;
 import com.devsuperior.dscatalog.dto.RoleDTO;
 import com.devsuperior.dscatalog.dto.UserDTO;
+import com.devsuperior.dscatalog.entities.Product;
 import com.devsuperior.dscatalog.entities.Role;
 import com.devsuperior.dscatalog.entities.User;
 import com.devsuperior.dscatalog.projections.UserDetailsProjection;
 import com.devsuperior.dscatalog.repositories.RoleRepository;
 import com.devsuperior.dscatalog.repositories.UserRepository;
+import com.devsuperior.dscatalog.services.exceptions.DatabaseException;
+import com.devsuperior.dscatalog.services.exceptions.ResourceNotFoundException;
+import jakarta.persistence.EntityNotFoundException;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -30,6 +36,37 @@ public class UserService implements UserDetailsService {
     private RoleRepository roleRepository;
 
     private ModelMapper modelMapper = new ModelMapper();
+
+    @Transactional
+    public UserDTO update(Long id, UserDTO dto){
+        try{
+            User user = repository.getReferenceById(id);
+            modelMapper.map(dto, user);
+            user.setId(dto.getId());
+            user = repository.save(user);
+            return new UserDTO(user);
+        }catch(EntityNotFoundException e){
+            throw new ResourceNotFoundException("Resource not found.");
+        }
+    }
+
+    @Transactional
+    public void delete(Long id){
+        if(!repository.existsById(id)){
+            throw new ResourceNotFoundException("Resource not found. Id = " + id);
+        }
+        try{
+            repository.deleteById(id);
+        }catch(DataIntegrityViolationException e){
+            throw new DatabaseException("Integrity violation.");
+        }
+    }
+    @Transactional(readOnly = true)
+    public UserDTO findById(Long id){
+        User user = repository.findById(id).orElseThrow(
+                () -> new ResourceNotFoundException("Resource not found."));
+        return new UserDTO(user);
+    }
 
     @Transactional
     public UserDTO insert(UserDTO dto){

@@ -2,6 +2,7 @@ package com.devsuperior.dscatalog.controllers;
 
 import java.net.URI;
 
+import com.devsuperior.dscatalog.dto.ProductDTO;
 import com.devsuperior.dscatalog.dto.UserDTO;
 import com.devsuperior.dscatalog.services.UserService;
 import org.apache.coyote.Response;
@@ -46,5 +47,26 @@ public class UserController {
 				.buildAndExpand(userDTO.getId())
 				.toUri();
 		return ResponseEntity.created(uri).body(userDTO);
+	}
+
+	@GetMapping(value = "/{id}")
+	public ResponseEntity<UserDTO> findById(@PathVariable Long id){
+		UserDTO userDTO = service.findById(id);
+		return ResponseEntity.ok().body(userDTO);
+	}
+
+	@PreAuthorize("hasAnyRole('ROLE_ADMIN')")
+	@PutMapping(value = "/{id}")
+	public ResponseEntity<UserDTO> update(@PathVariable Long id,
+											 @RequestBody @Valid UserDTO dto){
+		dto = service.update(id, dto);
+		return ResponseEntity.ok().body(dto);
+	}
+
+	@PreAuthorize("hasAnyRole('ROLE_ADMIN')")
+	@DeleteMapping(value = "/{id}")
+	public ResponseEntity<Void> delete(@PathVariable Long id){
+		service.delete(id);
+		return ResponseEntity.noContent().build();
 	}
 }
