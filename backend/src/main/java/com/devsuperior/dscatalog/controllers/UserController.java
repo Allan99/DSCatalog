@@ -2,8 +2,7 @@ package com.devsuperior.dscatalog.controllers;
 
 import java.net.URI;
 
-import com.devsuperior.dscatalog.dto.ProductDTO;
-import com.devsuperior.dscatalog.dto.UserDTO;
+import com.devsuperior.dscatalog.dto.*;
 import com.devsuperior.dscatalog.services.UserService;
 import org.apache.coyote.Response;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +29,12 @@ public class UserController {
 	
 	@Autowired
 	private UserService service;
+
+	@GetMapping
+	public ResponseEntity<Page<UserDTO>> findAll(Pageable pageable){
+		Page<UserDTO> userDTOS = service.findAll(pageable);
+		return ResponseEntity.ok().body(userDTOS);
+	}
 	
 	@PreAuthorize("hasAnyRole('ROLE_ADMIN', 'ROLE_CLIENT')")
 	@GetMapping(value = "/me")
@@ -40,7 +45,7 @@ public class UserController {
 
 	@PreAuthorize("hasAnyRole('ROLE_ADMIN')")
 	@PostMapping
-	public ResponseEntity<UserDTO> insert(@RequestBody @Valid UserDTO dto){
+	public ResponseEntity<UserDTO> insert(@RequestBody @Valid UserInsertDTO dto){
 		UserDTO userDTO = service.insert(dto);
 		URI uri = ServletUriComponentsBuilder.fromCurrentRequest()
 				.path("/{id}")
@@ -58,9 +63,9 @@ public class UserController {
 	@PreAuthorize("hasAnyRole('ROLE_ADMIN')")
 	@PutMapping(value = "/{id}")
 	public ResponseEntity<UserDTO> update(@PathVariable Long id,
-											 @RequestBody @Valid UserDTO dto){
-		dto = service.update(id, dto);
-		return ResponseEntity.ok().body(dto);
+											 @RequestBody @Valid UserUpdateDTO dto){
+		UserDTO userUpdateDto = service.update(id, dto);
+		return ResponseEntity.ok().body(userUpdateDto);
 	}
 
 	@PreAuthorize("hasAnyRole('ROLE_ADMIN')")

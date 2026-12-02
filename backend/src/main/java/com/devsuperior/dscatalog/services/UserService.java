@@ -1,8 +1,6 @@
 package com.devsuperior.dscatalog.services;
 
-import com.devsuperior.dscatalog.dto.ProductDTO;
-import com.devsuperior.dscatalog.dto.RoleDTO;
-import com.devsuperior.dscatalog.dto.UserDTO;
+import com.devsuperior.dscatalog.dto.*;
 import com.devsuperior.dscatalog.entities.Product;
 import com.devsuperior.dscatalog.entities.Role;
 import com.devsuperior.dscatalog.entities.User;
@@ -15,11 +13,15 @@ import jakarta.persistence.EntityNotFoundException;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,12 +39,18 @@ public class UserService implements UserDetailsService {
 
     private ModelMapper modelMapper = new ModelMapper();
 
+    @Transactional(readOnly = true)
+    public Page<UserDTO> findAll(Pageable pageable){
+        Page<User> users = repository.findAll(pageable);
+        return users.map(u -> new UserDTO(u));
+    }
+
     @Transactional
-    public UserDTO update(Long id, UserDTO dto){
+    public UserDTO update(Long id, UserUpdateDTO dto){
         try{
             User user = repository.getReferenceById(id);
             modelMapper.map(dto, user);
-            user.setId(dto.getId());
+            user.setId(id);
             user = repository.save(user);
             return new UserDTO(user);
         }catch(EntityNotFoundException e){
@@ -69,11 +77,13 @@ public class UserService implements UserDetailsService {
     }
 
     @Transactional
-    public UserDTO insert(UserDTO dto){
+    public UserDTO insert(UserInsertDTO dto){
         User user = modelMapper.map(dto, User.class);
         user.setId(null);
+        user.setPassword(dto.getPassword());
         for(RoleDTO roleDTO: dto.getRoles()){
-            user.getRoles().add(modelMapper.map(roleDTO, Role.class));
+            Role role = roleRepository.getReferenceById(roleDTO.getId());
+            user.getRoles().add(role);
         }
         user = repository.save(user);
         return new UserDTO(user);
