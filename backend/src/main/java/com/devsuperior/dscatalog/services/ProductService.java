@@ -9,6 +9,7 @@ import com.devsuperior.dscatalog.repositories.ProductRepository;
 import com.devsuperior.dscatalog.services.exceptions.DatabaseException;
 import com.devsuperior.dscatalog.services.exceptions.ResourceNotFoundException;
 import jakarta.persistence.EntityNotFoundException;
+import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
@@ -22,10 +23,12 @@ public class ProductService {
     @Autowired
     private ProductRepository repository;
 
+    private ModelMapper modelMapper = new ModelMapper();
+
     @Transactional(readOnly = true)
     public Page<ProductCatalogCardDTO> findAll(Pageable pageable){
-        Page<ProductCatalogCardDTO> products = repository.searchAllImgNamePrice(pageable);
-        return products;
+        Page<Product> products = repository.findAll(pageable);
+        return products.map(p -> modelMapper.map(p, ProductCatalogCardDTO.class));
     }
 
     @Transactional(readOnly = true)
