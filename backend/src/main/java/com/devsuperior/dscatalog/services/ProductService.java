@@ -5,6 +5,7 @@ import com.devsuperior.dscatalog.dto.ProductCatalogCardDTO;
 import com.devsuperior.dscatalog.dto.ProductDTO;
 import com.devsuperior.dscatalog.entities.Category;
 import com.devsuperior.dscatalog.entities.Product;
+import com.devsuperior.dscatalog.projections.ProductProjection;
 import com.devsuperior.dscatalog.repositories.ProductRepository;
 import com.devsuperior.dscatalog.services.exceptions.DatabaseException;
 import com.devsuperior.dscatalog.services.exceptions.ResourceNotFoundException;
@@ -17,6 +18,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
 @Service
 public class ProductService {
 
@@ -26,20 +31,20 @@ public class ProductService {
     private ModelMapper modelMapper = new ModelMapper();
 
     @Transactional(readOnly = true)
-    public Page<ProductCatalogCardDTO> findAll(Pageable pageable){
-        Page<Product> products = repository.findAll(pageable);
-        return products.map(p -> modelMapper.map(p, ProductCatalogCardDTO.class));
+    public Page<ProductDTO> findAll(Pageable pageable) {
+        Page<Product> products = repository.getAllWithCategories(pageable);
+        return products.map(p -> new ProductDTO(p, p.getCategories()));
     }
 
     @Transactional(readOnly = true)
-    public ProductDTO findById(Long id){
+    public ProductDTO findById(Long id) {
         Product product = repository.findById(id).orElseThrow(
                 () -> new ResourceNotFoundException("Resource not found."));
         return new ProductDTO(product, product.getCategories());
     }
 
     @Transactional
-    public ProductDTO insert(ProductDTO dto){
+    public ProductDTO insert(ProductDTO dto) {
         Product product = new Product();
         copyDtoToEntity(dto, product);
         product = repository.save(product);
@@ -47,37 +52,49 @@ public class ProductService {
     }
 
     @Transactional
-    public ProductDTO update(Long id, ProductDTO dto){
-        try{
+    public ProductDTO update(Long id, ProductDTO dto) {
+        try {
             Product product = repository.getReferenceById(id);
             copyDtoToEntity(dto, product);
             product = repository.save(product);
             return new ProductDTO(product);
-        }catch(EntityNotFoundException e){
+        } catch (EntityNotFoundException e) {
             throw new ResourceNotFoundException("Resource not found.");
         }
     }
 
     @Transactional
-    public void delete(Long id){
-        if(!repository.existsById(id)){
+    public void delete(Long id) {
+        if (!repository.existsById(id)) {
             throw new ResourceNotFoundException("Resource not found. Id = " + id);
         }
-        try{
+        try {
             repository.deleteById(id);
-        }catch(DataIntegrityViolationException e){
+        } catch (DataIntegrityViolationException e) {
             throw new DatabaseException("Integrity violation.");
         }
     }
 
-    private void copyDtoToEntity(ProductDTO dto, Product product){
+    private void copyDtoToEntity(ProductDTO dto, Product product) {
         product.setName(dto.getName());
         product.setImgUrl(dto.getImgUrl());
         product.setPrice(dto.getPrice());
         product.setDescription(dto.getDescription());
-        for(CategoryDTO catDTO: dto.getCategories()){
+        for (CategoryDTO catDTO : dto.getCategories()) {
             Category cat = new Category(catDTO.getId(), catDTO.getName());
             product.getCategories().add(cat);
         }
+    }
+
+    public Page<ProductProjection> findAllPaged(String categoryId, String name, Pageable pageable) {
+        List<Long> categoryIds = Arrays.asList();
+        if(!"0".equals(categoryId)) {
+            String[] vet = categoryId.split(",");
+            List<String> list = Arrays.asList(vet);
+            categoryIds = list.stream()
+                    .map(Long::parseLong).collect(Collectors.toList());
+        }
+        return repository.searchProducts(categoryIds, name, pageable);
+
     }
 }

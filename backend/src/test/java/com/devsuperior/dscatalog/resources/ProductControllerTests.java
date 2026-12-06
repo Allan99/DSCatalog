@@ -41,9 +41,8 @@ public class ProductControllerTests {
     @Autowired
     private ObjectMapper objectMapper;
 
-    private ProductCatalogCardDTO productCatalogCardDTO;
     private ProductDTO productDTO;
-    private PageImpl<ProductCatalogCardDTO> page;
+    private PageImpl<ProductDTO> page;
 
     private Long existingId;
     private Long nonExistingId;
@@ -57,8 +56,7 @@ public class ProductControllerTests {
         dependentId = 3L;
 
         productDTO = Factory.createProductDTO();
-        productCatalogCardDTO = new ProductCatalogCardDTO(Factory.createProduct());
-        page = new PageImpl<>(List.of(productCatalogCardDTO));
+        page = new PageImpl<>(List.of(productDTO));
 
         when(service.findAll(any())).thenReturn(page);
 

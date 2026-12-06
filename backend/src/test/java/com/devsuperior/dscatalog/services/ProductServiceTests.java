@@ -36,8 +36,7 @@ public class ProductServiceTests {
     private long existingId;
     private long nonExistingId;
     private long dependentId;
-    private PageImpl<ProductCatalogCardDTO> pageCard;
-    private ProductCatalogCardDTO productCard;
+    private PageImpl<Product> page;
     private Product product;
     private ProductDTO productDTO;
 
@@ -48,13 +47,12 @@ public class ProductServiceTests {
         existingId = 1L;
         nonExistingId = 2L;
         dependentId = 3L;
-        productCard = Factory.createProductCatalogCardDTO();
         product = Factory.createProduct();
-        pageCard = new PageImpl<>(List.of(productCard));
         productDTO = Factory.createProductDTO();
+        page = new PageImpl<>(List.of(product));
 
-        Mockito.when(repository.searchAllImgNamePrice((Pageable) ArgumentMatchers.any()))
-                .thenReturn(pageCard);
+        Mockito.when(repository.getAllWithCategories((Pageable) ArgumentMatchers.any()))
+                .thenReturn(page);
         Mockito.when(repository.save(ArgumentMatchers.any())).thenReturn(product);
         Mockito.when(repository.findById(existingId)).thenReturn(Optional.of(product));
         Mockito.when(repository.findById(nonExistingId)).thenReturn(Optional.empty());
@@ -102,10 +100,11 @@ public class ProductServiceTests {
     @Test
     public void findAllShouldReturnPage(){
         Pageable pageable = PageRequest.of(0, 10);
-        Page<ProductCatalogCardDTO> result = service.findAll(pageable);
+        Page<ProductDTO> result = service.findAll(pageable);
+
         Assertions.assertNotNull(result);
         Mockito.verify(repository, Mockito.times(1))
-                .searchAllImgNamePrice(pageable);
+                .getAllWithCategories(pageable);
     }
 
     @Test

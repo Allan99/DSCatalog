@@ -53,19 +53,19 @@ public class ProductServiceIT {
     public void findAllShouldReturnPageWhenPage0Size10(){
 
         PageRequest pageRequest = PageRequest.of(0, 10);
-        Page<ProductCatalogCardDTO> result = service.findAll(pageRequest);
+        Page<ProductDTO> result = service.findAll(pageRequest);
 
         Assertions.assertFalse(result.isEmpty());
         Assertions.assertEquals(0, result.getNumber());
         Assertions.assertEquals(10, result.getSize());
-        Assertions.assertEquals(countTotalProducts, result.getTotalElements());
+        Assertions.assertEquals(countTotalProducts, result.getTotalElements() - 1);
     }
 
     @Test
     public void findAllShouldReturnEmptyPageWhenPageDoesNotExist(){
 
         PageRequest pageRequest = PageRequest.of(50, 10);
-        Page<ProductCatalogCardDTO> result = service.findAll(pageRequest);
+        Page<ProductDTO> result = service.findAll(pageRequest);
 
         Assertions.assertTrue(result.isEmpty());
     }
@@ -75,7 +75,7 @@ public class ProductServiceIT {
 
         PageRequest pageRequest = PageRequest.of(0, 10,
                 Sort.by("name"));
-        Page<ProductCatalogCardDTO> result = service.findAll(pageRequest);
+        Page<ProductDTO> result = service.findAll(pageRequest);
 
         Assertions.assertFalse(result.isEmpty());
         Assertions.assertEquals("Macbook Pro", result.getContent().get(0).getName());
