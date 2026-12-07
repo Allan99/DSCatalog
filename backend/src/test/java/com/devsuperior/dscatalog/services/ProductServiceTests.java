@@ -21,8 +21,11 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+
+import static org.mockito.ArgumentMatchers.any;
 
 @ExtendWith(SpringExtension.class)
 public class ProductServiceTests {
@@ -51,9 +54,9 @@ public class ProductServiceTests {
         productDTO = Factory.createProductDTO();
         page = new PageImpl<>(List.of(product));
 
-        Mockito.when(repository.getAllWithCategories((Pageable) ArgumentMatchers.any()))
+        Mockito.when(repository.getAllWithCategories(any(), (Pageable) any()))
                 .thenReturn(page);
-        Mockito.when(repository.save(ArgumentMatchers.any())).thenReturn(product);
+        Mockito.when(repository.save(any())).thenReturn(product);
         Mockito.when(repository.findById(existingId)).thenReturn(Optional.of(product));
         Mockito.when(repository.findById(nonExistingId)).thenReturn(Optional.empty());
         Mockito.when(repository.getReferenceById(existingId)).thenReturn(product);
@@ -100,11 +103,11 @@ public class ProductServiceTests {
     @Test
     public void findAllShouldReturnPage(){
         Pageable pageable = PageRequest.of(0, 10);
-        Page<ProductDTO> result = service.findAll(pageable);
+        Page<ProductDTO> result = service.findAllPaged("", "", pageable);
 
         Assertions.assertNotNull(result);
         Mockito.verify(repository, Mockito.times(1))
-                .getAllWithCategories(pageable);
+                .getAllWithCategories(Arrays.asList(), pageable);
     }
 
     @Test

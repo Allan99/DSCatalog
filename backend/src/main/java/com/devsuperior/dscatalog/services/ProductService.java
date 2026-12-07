@@ -14,6 +14,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,9 +32,27 @@ public class ProductService {
     private ModelMapper modelMapper = new ModelMapper();
 
     @Transactional(readOnly = true)
-    public Page<ProductDTO> findAll(Pageable pageable) {
-        Page<Product> products = repository.getAllWithCategories(pageable);
-        return products.map(p -> new ProductDTO(p, p.getCategories()));
+    public Page<ProductDTO> findAllPaged(String categoryId, String name, Pageable pageable) {
+        List<Long> categoryIds = Arrays.asList();
+        if(!"0".equals(categoryId)) {
+            String[] vet = categoryId.split(",");
+            List<String> list = Arrays.asList(vet);
+            categoryIds = list.stream()
+                    .map(Long::parseLong).collect(Collectors.toList());
+        }
+        Page<ProductProjection> projection =
+                repository.searchProducts(categoryIds, name, pageable);
+        List<Long> productIds = projection.map(ProductProjection::getId).toList();
+
+        List<Product> products = repository.getAllWithCategories(productIds, pageable);
+        List<ProductDTO> productDTOS = products
+                .stream()
+                .map(p -> new ProductDTO(p, p.getCategories()))
+                .toList();
+
+        Page<ProductDTO> productDTOPage = new PageImpl<>(productDTOS,
+                projection.getPageable(), projection.getTotalElements());
+        return productDTOPage;
     }
 
     @Transactional(readOnly = true)
@@ -86,15 +105,5 @@ public class ProductService {
         }
     }
 
-    public Page<ProductProjection> findAllPaged(String categoryId, String name, Pageable pageable) {
-        List<Long> categoryIds = Arrays.asList();
-        if(!"0".equals(categoryId)) {
-            String[] vet = categoryId.split(",");
-            List<String> list = Arrays.asList(vet);
-            categoryIds = list.stream()
-                    .map(Long::parseLong).collect(Collectors.toList());
-        }
-        return repository.searchProducts(categoryIds, name, pageable);
 
-    }
 }

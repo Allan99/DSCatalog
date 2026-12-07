@@ -4,6 +4,7 @@ import com.devsuperior.dscatalog.dto.ProductCatalogCardDTO;
 import com.devsuperior.dscatalog.dto.ProductDTO;
 import com.devsuperior.dscatalog.repositories.ProductRepository;
 import com.devsuperior.dscatalog.services.exceptions.ResourceNotFoundException;
+import org.assertj.core.util.Arrays;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -53,7 +54,7 @@ public class ProductServiceIT {
     public void findAllShouldReturnPageWhenPage0Size10(){
 
         PageRequest pageRequest = PageRequest.of(0, 10);
-        Page<ProductDTO> result = service.findAll(pageRequest);
+        Page<ProductDTO> result = service.findAllPaged("", "", pageRequest);
 
         Assertions.assertFalse(result.isEmpty());
         Assertions.assertEquals(0, result.getNumber());
@@ -65,7 +66,7 @@ public class ProductServiceIT {
     public void findAllShouldReturnEmptyPageWhenPageDoesNotExist(){
 
         PageRequest pageRequest = PageRequest.of(50, 10);
-        Page<ProductDTO> result = service.findAll(pageRequest);
+        Page<ProductDTO> result = service.findAllPaged("1", "ma", pageRequest);
 
         Assertions.assertTrue(result.isEmpty());
     }
@@ -75,7 +76,7 @@ public class ProductServiceIT {
 
         PageRequest pageRequest = PageRequest.of(0, 10,
                 Sort.by("name"));
-        Page<ProductDTO> result = service.findAll(pageRequest);
+        Page<ProductDTO> result = service.findAllPaged("", "", pageRequest);
 
         Assertions.assertFalse(result.isEmpty());
         Assertions.assertEquals("Macbook Pro", result.getContent().get(0).getName());

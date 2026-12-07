@@ -17,9 +17,12 @@ import java.util.List;
 @Repository
 public interface ProductRepository extends JpaRepository<Product, Long> {
 
-    @Query(value = "select prod from Product prod Join Fetch prod.categories",
-    countQuery = "select count(prod) from Product prod join prod.categories")
-    Page<Product> getAllWithCategories(Pageable pageable);
+    @Query(value = "select prod " +
+			"from Product prod " +
+			"join fetch prod.categories " +
+			"where prod.id in :productIds " +
+			"order by prod.name")
+    List<Product> getAllWithCategories(List<Long> productIds, Pageable pageable);
 
     @Query(nativeQuery = true, value = """
 	SELECT DISTINCT tb_product.id, tb_product.name
