@@ -9,6 +9,7 @@ import com.devsuperior.dscatalog.projections.ProductProjection;
 import com.devsuperior.dscatalog.repositories.ProductRepository;
 import com.devsuperior.dscatalog.services.exceptions.DatabaseException;
 import com.devsuperior.dscatalog.services.exceptions.ResourceNotFoundException;
+import com.devsuperior.dscatalog.util.Utils;
 import jakarta.persistence.EntityNotFoundException;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,6 +46,8 @@ public class ProductService {
         List<Long> productIds = projection.map(ProductProjection::getId).toList();
 
         List<Product> products = repository.getAllWithCategories(productIds, pageable);
+        products = (List<Product>) Utils.replace(projection.getContent(), products);
+
         List<ProductDTO> productDTOS = products
                 .stream()
                 .map(p -> new ProductDTO(p, p.getCategories()))

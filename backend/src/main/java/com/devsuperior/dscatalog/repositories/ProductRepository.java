@@ -20,17 +20,17 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @Query(value = "select prod " +
 			"from Product prod " +
 			"join fetch prod.categories " +
-			"where prod.id in :productIds " +
-			"order by prod.name")
+			"where prod.id in :productIds")
     List<Product> getAllWithCategories(List<Long> productIds, Pageable pageable);
 
     @Query(nativeQuery = true, value = """
+	SELECT * FROM (
 	SELECT DISTINCT tb_product.id, tb_product.name
 	FROM tb_product
 	INNER JOIN tb_product_category ON tb_product_category.product_id = tb_product.id
 	WHERE (:categoryIds IS NULL OR tb_product_category.category_id IN (:categoryIds))
 	AND (LOWER(tb_product.name) LIKE LOWER(CONCAT('%',:name,'%')))
-	ORDER BY tb_product.name
+	) AS tb_result
 	""",
             countQuery = """
 	SELECT COUNT(*) FROM (
