@@ -10,6 +10,8 @@ import com.devsuperior.dscatalog.entities.Role;
 import com.devsuperior.dscatalog.entities.User;
 import com.devsuperior.dscatalog.services.validation.UserInsertValid;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 import org.modelmapper.ModelMapper;
 import org.springframework.security.core.GrantedAuthority;
@@ -23,8 +25,10 @@ public class UserDTO {
 	@JsonProperty(index = 1)
 	private Long id;
 	@JsonProperty(index = 2)
+	@NotBlank(message = "Field Required")
 	private String name;
 	@JsonProperty(index = 3)
+	@Email(message = "Must enter a valid email")
 	private String email;
 	@JsonProperty(index = 4)
 	private String phone;
@@ -55,10 +59,9 @@ public class UserDTO {
 		email = entity.getEmail();
 		phone = entity.getPhone();
 		birthDate = entity.getBirthDate();
-		roles = entity
-				.getRoles()
+		this.roles = entity.getRoles()
 				.stream()
-				.map(r -> modelMapper.map(r, RoleDTO.class))
+				.map(r -> new RoleDTO(r))
 				.collect(Collectors.toList());
 	}
 	

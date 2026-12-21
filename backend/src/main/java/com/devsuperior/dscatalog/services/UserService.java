@@ -37,6 +37,9 @@ public class UserService implements UserDetailsService {
     @Autowired
     private RoleRepository roleRepository;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
+
     private ModelMapper modelMapper = new ModelMapper();
 
     @Transactional(readOnly = true)
@@ -78,13 +81,15 @@ public class UserService implements UserDetailsService {
 
     @Transactional
     public UserDTO insert(UserInsertDTO dto){
-        User user = modelMapper.map(dto, User.class);
-        user.setId(null);
-        user.setPassword(dto.getPassword());
-        for(RoleDTO roleDTO: dto.getRoles()){
-            Role role = roleRepository.getReferenceById(roleDTO.getId());
-            user.getRoles().add(role);
-        }
+        User user = new User();
+        user.setEmail(dto.getEmail());
+        user.setBirthDate(dto.getBirthDate());
+        user.setName(dto.getName());
+        user.setPhone(dto.getPhone());
+
+        Role role = roleRepository.findByAuthority("ROLE_CLIENT");
+        user.setPassword(passwordEncoder.encode(dto.getPassword()));
+        user.getRoles().add(role);
         user = repository.save(user);
         return new UserDTO(user);
     }

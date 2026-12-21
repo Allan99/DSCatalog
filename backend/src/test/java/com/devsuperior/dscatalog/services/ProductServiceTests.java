@@ -55,7 +55,7 @@ public class ProductServiceTests {
         page = new PageImpl<>(List.of(product));
 
         Mockito.when(repository.getAllWithCategories(any(), (Pageable) any()))
-                .thenReturn(page);
+                .thenReturn((List<Product>) page);
         Mockito.when(repository.save(any())).thenReturn(product);
         Mockito.when(repository.findById(existingId)).thenReturn(Optional.of(product));
         Mockito.when(repository.findById(nonExistingId)).thenReturn(Optional.empty());
