@@ -2,6 +2,8 @@ package com.devsuperior.dscatalog.controllers.handlers;
 
 import java.time.Instant;
 
+import com.devsuperior.dscatalog.services.exceptions.EmailException;
+import jakarta.validation.constraints.Email;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -22,6 +24,15 @@ public class ControllerExceptionHandler {
 			HttpServletRequest request) {
 		HttpStatus status = HttpStatus.NOT_FOUND;
 		CustomError err = new CustomError(Instant.now(), status.value(), 
+				e.getMessage(), request.getRequestURI());
+		return ResponseEntity.status(status).body(err);
+	}
+
+	@ExceptionHandler(EmailException.class)
+	public ResponseEntity<CustomError> emailNotFound(EmailException e,
+														HttpServletRequest request) {
+		HttpStatus status = HttpStatus.NOT_FOUND;
+		CustomError err = new CustomError(Instant.now(), status.value(),
 				e.getMessage(), request.getRequestURI());
 		return ResponseEntity.status(status).body(err);
 	}
